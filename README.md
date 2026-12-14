@@ -153,7 +153,8 @@ After this, the car reconnects by itself next time — you just press **Start**.
 Android Auto will only talk to a head unit that presents a **head‑unit certificate**. The app doesn't ship
 one; you paste a small **token** that carries it, once:
 
-1. Get a token (starts with `CPBAA1-…`) — ask on the **[Discord](https://discord.gg/WJVFjbyq3j)**.
+1. Get a token (starts with `CPBAA1-…`) — from **[Ko‑fi](https://ko-fi.com/s/3467010fdf)** (the app's
+   **Get a token — Ko‑fi** button opens it), or ask on the **[Discord](https://discord.gg/WJVFjbyq3j)**.
 2. In **Android Auto** mode, open the **Android Auto certificate** card and paste the token into it.
 3. Tap **Activate**. The card then shows **Installed**, and the certificate is stored only on your phone
    (its private key in the phone's secure hardware, never exported).
