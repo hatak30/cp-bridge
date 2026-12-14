@@ -46,11 +46,10 @@ happy to help you get set up.
 </p>
 
 - **Home** — pick **Android Auto** or **Mirror phone**, follow the connection steps (Bluetooth → Car Wi‑Fi →
-  CarPlay → Playing), and **Start / Stop**. In Android Auto mode the **Android Auto certificate** card shows
-  whether the head‑unit certificate is installed.
-- **Pairing & Auto‑start** — the one‑time pairing steps and the optional **Auto‑start in the car** toggle.
-- **Phone panel & status** — the **Phone panel** (your phone's screen beside Android Auto) and the
-  "Android Auto is ready" check.
+  CarPlay → Playing), and **Start / Stop**.
+- **Cards** — **Auto‑start**, the **Android Auto certificate** card (shows *Installed* once you've applied a
+  token), and the **Phone panel** toggle.
+- **Status** — **Updates** and **Logs** (diagnostics for support).
 
 ---
 
