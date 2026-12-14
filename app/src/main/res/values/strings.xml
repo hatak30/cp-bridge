@@ -1,0 +1,27 @@
+<resources>
+    <string name="app_name">CarPlay Bridge (old)</string>
+    <string name="now_playing_label">Track info on the car</string>
+    <string name="uuid_hint">RFCOMM service UUID</string>
+    <string name="service_name_hint">SDP service name</string>
+    <string name="insecure">Insecure RFCOMM</string>
+    <string name="reply_detect">Reply to detect</string>
+    <string name="reply_link">Reply to link (SYN-ACK)</string>
+    <string name="drive">Drive IDPS + auth</string>
+    <string name="synack">0xC0 SYN+ACK handshake (cold-car fix, default ON)</string>
+    <string name="bt_name_hint">Bluetooth name</string>
+    <string name="set_bt_name">Set BT name</string>
+    <string name="discoverable">Make discoverable (300s)</string>
+    <string name="start_server">Start server</string>
+    <string name="stop_server">Stop server</string>
+    <string name="bonded_devices">Bonded devices</string>
+    <string name="refresh">Refresh</string>
+    <string name="fetch_sdp">Fetch SDP UUIDs</string>
+    <string name="connect_client">Connect as client</string>
+    <string name="clear">Clear</string>
+    <string name="share_log">Share log</string>
+    <string name="channel_name">Probe service</string>
+    <string name="notif_title">CarPlay Bridge running</string>
+    <string name="notif_text">Logging Bluetooth events</string>
+    <string name="mirror_touch_label">CarPlay Bridge car touch</string>
+    <string name="mirror_touch_description">Replays touches from the car screen as taps and swipes on this phone while it is mirrored to the car. It does not read screen content.</string>
+</resources>

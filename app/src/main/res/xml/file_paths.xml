@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <external-files-path name="logs" path="logs/" />
+    <!-- Downloaded APK handed to the system installer by the in-app updater. -->
+    <external-files-path name="updates" path="updates/" />
+</paths>

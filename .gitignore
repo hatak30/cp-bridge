@@ -1,0 +1,18 @@
+*.iml
+.gradle/
+/local.properties
+/.idea/
+.DS_Store
+/build/
+/app/build/
+/captures/
+.externalNativeBuild/
+.cxx/
+.kotlin/
+*.apk
+*.aab
+*.log
+
+# Android Auto head-unit certificate/key (user-supplied, never in git)
+*.pem
+!/app/src/test/resources/aa/*.pem
