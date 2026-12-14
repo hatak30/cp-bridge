@@ -1,5 +1,8 @@
 # CP Bridge
 
+[![Build](https://github.com/hatak30/cp-bridge/actions/workflows/build.yml/badge.svg)](https://github.com/hatak30/cp-bridge/actions/workflows/build.yml)
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
+
 Turn an Android phone into a **wireless‑CarPlay "car"** so it can show **Android Auto** on your car's
 built‑in screen — Maps, media, the Assistant, with car touch, audio, microphone and the voice button.
 (It can also mirror the phone's screen instead.) In Android Auto mode you can even add a **side panel that
