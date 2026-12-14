@@ -1,5 +1,6 @@
 # CP Bridge
 
+[![Latest release](https://img.shields.io/github/v/release/hatak30/cp-bridge?label=latest&color=2ea44f)](https://github.com/hatak30/cp-bridge/releases/latest)
 [![Build](https://github.com/hatak30/cp-bridge/actions/workflows/build.yml/badge.svg)](https://github.com/hatak30/cp-bridge/actions/workflows/build.yml)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 
