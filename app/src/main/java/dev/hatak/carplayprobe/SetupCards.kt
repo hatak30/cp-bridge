@@ -195,7 +195,7 @@ internal fun AaCertCard(enabled: Boolean) {
             }
             if (enabled && (!installed || showApply)) {
                 if (!installed) {
-                    ActionButton("Get a token — Ko-fi", R.drawable.ic_card_open, primary = false) {
+                    ActionButton("Get a Token", R.drawable.ic_card_open, primary = false) {
                         runCatching {
                             ctx.startActivity(Intent(Intent.ACTION_VIEW,
                                 android.net.Uri.parse("https://ko-fi.com/s/3467010fdf")))
