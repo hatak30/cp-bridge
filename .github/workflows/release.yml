@@ -65,6 +65,8 @@ jobs:
       - name: Set up Android SDK
         if: steps.check.outputs.exists == 'false'
         uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
 
       - name: Install NDK + CMake
         if: steps.check.outputs.exists == 'false'
