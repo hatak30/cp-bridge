@@ -13,10 +13,15 @@ mirrors your phone** next to Android Auto — e.g. a second navigation app besid
 
 [![Download the latest APK](https://img.shields.io/badge/Download-latest%20APK-2ea44f?style=for-the-badge&logo=android&logoColor=white)](https://github.com/hatak30/cp-bridge/releases/latest)
 [![Join the Discord](https://img.shields.io/badge/Discord-join%20for%20help-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/WJVFjbyq3j)
+[![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-support%20the%20project-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/retroracer)
 
 **[Download the latest `.apk`](https://github.com/hatak30/cp-bridge/releases/latest)** — then open it on the
 phone and allow installing from unknown sources. (All versions are on the [Releases](../../releases) page.)
 Prefer to build it yourself? See **[Build from source](#build-from-source)**.
+
+The app is **free and open source**. If it's useful to you, you can **[support it on
+Ko‑fi](https://ko-fi.com/retroracer)** — entirely optional, and it unlocks nothing (everything is already
+free).
 
 **Need a hand, or want to check if your car works?** Join the **[Discord](https://discord.gg/WJVFjbyq3j)** —
 happy to help you get set up.
