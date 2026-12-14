@@ -1,0 +1,119 @@
+name: Release
+
+# Auto-publishes a signed release when the app version is bumped.
+# On every push to main it reads appVersionName from app/build.gradle.kts; if no release/tag
+# vX.Y.Z exists yet, it builds a signed release APK and publishes it. Ordinary commits (version
+# unchanged) are a no-op here and just get the compile check from build.yml.
+#
+# Signing uses the SAME app key as every past release, so the updater installs over an existing
+# install in place (and keeps the user's data, including their Android Auto certificate). The job
+# fails rather than publish if the APK is signed with anything other than that key.
+#
+# Required repository secrets (Settings > Secrets and variables > Actions):
+#   SIGNING_KEYSTORE_BASE64  base64 of carplay-release.jks
+#   SIGNING_STORE_PASSWORD   keystore password
+#   SIGNING_KEY_ALIAS        key alias (carplay)
+#   SIGNING_KEY_PASSWORD     key password
+
+on:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: write
+
+env:
+  # The one allowed signing identity (SHA-256 of the release certificate). A build signed with
+  # anything else (e.g. the debug fallback) must NOT be published — it would break in-place updates.
+  EXPECTED_CERT_SHA256: d00516d045e2b267b5a397e2af89a980b4b013f5e71d1713a240f0ae16a6cec8
+
+jobs:
+  release:
+    # Never run on forks (they don't have the signing secrets anyway).
+    if: github.repository == 'hatak30/cp-bridge'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read app version
+        id: ver
+        run: |
+          V=$(grep -E '^val appVersionName' app/build.gradle.kts | sed -E 's/.*"([0-9]+\.[0-9]+\.[0-9]+)".*/\1/')
+          [ -n "$V" ] || { echo "::error::could not read appVersionName"; exit 1; }
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          echo "tag=v$V" >> "$GITHUB_OUTPUT"
+
+      - name: Does this release already exist?
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "${{ steps.ver.outputs.tag }}" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Release ${{ steps.ver.outputs.tag }} already exists — nothing to do."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up JDK 17
+        if: steps.check.outputs.exists == 'false'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        if: steps.check.outputs.exists == 'false'
+        uses: android-actions/setup-android@v3
+
+      - name: Install NDK + CMake
+        if: steps.check.outputs.exists == 'false'
+        run: sdkmanager "ndk;27.2.12479018" "cmake;3.22.1"
+
+      - name: Prepare signing key
+        if: steps.check.outputs.exists == 'false'
+        env:
+          KS_B64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          STORE_PW: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          KEY_PW: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          [ -n "$KS_B64" ] || { echo "::error::SIGNING_KEYSTORE_BASE64 secret is not set"; exit 1; }
+          DIR="$HOME/.config/carplay-bridge"
+          mkdir -p "$DIR"
+          echo "$KS_B64" | base64 -d > "$DIR/carplay-release.jks"
+          {
+            echo "storeFile=$DIR/carplay-release.jks"
+            echo "storePassword=$STORE_PW"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEY_PW"
+          } > "$DIR/carplay-release.properties"
+
+      - name: Build signed release APK
+        if: steps.check.outputs.exists == 'false'
+        run: ./gradlew --no-daemon assembleBoxwRelease
+
+      - name: Verify it is signed with the app key
+        if: steps.check.outputs.exists == 'false'
+        run: |
+          APK=app/build/outputs/apk/boxw/release/app-boxw-release.apk
+          AS=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$AS" verify --print-certs "$APK" | tee certs.txt
+          grep -qi "$EXPECTED_CERT_SHA256" certs.txt || {
+            echo "::error::Release APK is NOT signed with the app key ($EXPECTED_CERT_SHA256). Refusing to publish — it would break in-place updates. Check the signing secrets.";
+            exit 1;
+          }
+
+      - name: Publish release
+        if: steps.check.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="${{ steps.ver.outputs.version }}"
+          OUT="CarPlayBridge-$V.apk"
+          cp app/build/outputs/apk/boxw/release/app-boxw-release.apk "$OUT"
+          gh release create "${{ steps.ver.outputs.tag }}" "$OUT" \
+            -R "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "CP Bridge $V" \
+            --generate-notes
