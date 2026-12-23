@@ -28,6 +28,7 @@ object CarTouch {
         // relative (-127..127) — it must not be treated as a touch surface.
         val isPointer get() = fields.any { it.page == 0x01 && it.usage == 0x30 && it.logMin >= 0 && it.logMax > 1 } &&
             fields.any { it.page == 0x01 && it.usage == 0x31 && it.logMin >= 0 && it.logMax > 1 }
+        val canTilt get() = fields.any { it.page == 0x01 && (it.usage == 0x30 || it.usage == 0x31) }
     }
 
     private val devices = ConcurrentHashMap<String, Device>()
@@ -152,6 +153,7 @@ object CarTouch {
         }
         val dev = Device(uuid, name, fields, usesIds)
         devices[uuid] = dev
+        if (dev.fields.any { it.page == 0x01 && it.usage == 0x38 }) knobHold.reset()
         val lines = ArrayList<String>()
         lines.add("$TAG: HID device '$name' uuid=$uuid display=$displayUuid desc=${descriptor.size}B pointer=${dev.isPointer} reportIds=$usesIds")
         HexDump.lines(descriptor, descriptor.size).forEach { lines.add("$TAG:   desc $it") }
@@ -276,7 +278,17 @@ object CarTouch {
     // iDrive knob (KnobInput): 4-byte report — bit0 press, bit1 Back, X / Y tilt (absolute, -127..127,
     // 0 at rest), wheel = turn (relative detents). In Android Auto mode: turn -> rotary controller,
     // press -> DPAD_CENTER, tilt -> DPAD left/right/up/down (once per push, like a d-pad). Back is
-    // handled with the other buttons.
+    // handled with the other buttons. iDrive 5's knob reports no X / Y: see KnobHold.
+    private val knobTimer = android.os.Handler(android.os.Looper.getMainLooper())
+    private val knobHold = KnobHold(
+        barAtSide = { KnobHold.barAtSide(AaPanel.aaW.takeIf { it > 0 } ?: ScreenEncoder.width, ScreenEncoder.height) },
+        tap = { code ->
+            AndroidAutoHU.tap(code)
+            LogBus.log("$TAG: knob (no tilt) -> Android Auto ${android.view.KeyEvent.keyCodeToString(code)}")
+        },
+        schedule = { ms, task -> knobTimer.postDelayed(task, ms) },
+        cancel = { knobTimer.removeCallbacks(it) },
+    )
     private var knobPressDown = false
     private var tiltDir = 0   // the d-pad key the knob is currently tilted to (0 = centred)
 
@@ -289,6 +301,7 @@ object CarTouch {
             LogBus.log("$TAG: knob turn $turn -> Android Auto rotary")
         }
         val press = field(0x09, 0x01) != 0L
+        if (!dev.canTilt) { knobHold.press(press); return }
         if (press != knobPressDown) {
             knobPressDown = press
             AndroidAutoHU.key(android.view.KeyEvent.KEYCODE_DPAD_CENTER, press)
